@@ -1,0 +1,6 @@
+.env
+backups/
+archive/
+data/
+node_modules/
+config/lab.json

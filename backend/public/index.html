@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>在室管理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1 data-lab="app_title">在室管理システム</h1>
+  </header>
+  <main>
+    <!-- announcement is rendered inline next to legend to save vertical space -->
+
+    <section class="stats-link-section">
+      <a class="stats-link-btn" href="/stats.html">統計を見る</a>
+      <a class="stats-link-btn" href="/achievements.html">実績を見る</a>
+    </section>
+
+    <section class="legend-section">
+      <div class="legend-left">
+        <h2>色の見方</h2>
+        <div class="legend-items">
+          <span class="legend-item legend-in">入室 (IN)</span>
+          <span class="legend-item legend-away">一時退出 (AWAY)</span>
+          <span class="legend-item legend-darkroom" data-lab="darkroom_label">暗室</span>
+          <span class="legend-item legend-out">退出 (OUT)</span>
+        </div>
+      </div>
+
+      <div id="site-announcement" class="announcement-inline hidden">
+        <div class="announcement-copy">
+          <p class="announcement-label">お知らせ</p>
+          <div id="announcement-list" class="announcement-list">
+            <!-- JS will render up to 3 .announcement-item here -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="user-grid" class="user-grid"></div>
+  </main>
+
+  <div id="status-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2 id="modal-user-name"></h2>
+      <p class="modal-info">以下から状態を選択してください</p>
+      <div class="status-buttons">
+        <button class="btn-in" onclick="updateStatus('IN')">入室 (IN)</button>
+        <button class="btn-away" onclick="updateStatus('AWAY')">一時退出 (AWAY)</button>
+        <button class="btn-darkroom" onclick="updateStatus('DARKROOM')" data-lab="darkroom_label">暗室</button>
+        <button class="btn-out" onclick="updateStatus('OUT')">退出 (OUT)</button>
+      </div>
+      <button class="btn-close" onclick="closeModal()">キャンセル</button>
+      <div id="modal-error" class="error-msg"></div>
+    </div>
+  </div>
+
+  <div id="last-person-modal" class="modal hidden">
+    <div class="modal-content last-person-content">
+      <h2>⚠️ 本日の最終退出者です</h2>
+      <p class="modal-info">戸締まり・消灯を確認してください。</p>
+      <div id="qrcode-container" class="qrcode-container hidden">
+        <img id="qrcode-image" alt="QRコード" style="width: 200px; height: 200px;">
+        <p class="qrcode-note">スマートフォンでスキャンしてください</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="closeLastPersonModal()">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="shared.js"></script>
+  <script src="soundManager.js"></script>
+  <script src="soundConfig.js"></script>
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', initializeApp);
+  </script>
+</body>
+</html>

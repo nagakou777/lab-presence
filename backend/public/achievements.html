@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>実績 - 在室管理</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .user-select { position: relative; display: inline-block; }
+    .user-select-btn { min-width: 220px; padding: 12px 14px; font-size: 16px; border: 1px solid #ccc; background: #fff; border-radius: 6px; }
+    .user-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1200; }
+    .user-modal-inner { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 92%; max-width: 720px; height: 72%; background: #fff; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; }
+    .user-modal-header { padding: 8px; border-bottom: 1px solid #eee; text-align: right; }
+    .modal-close { padding: 8px 12px; font-size: 14px; }
+    .user-modal-body { display: flex; flex: 1 1 auto; overflow: hidden; }
+    .user-index { width: 56px; border-right: 1px solid #f0f0f0; padding: 8px; display: flex; flex-direction: column; gap: 6px; align-items: center; overflow: auto; }
+    .user-index-btn { padding: 8px 6px; font-size: 14px; border: none; background: none; cursor: pointer; }
+    .user-list { flex: 1 1 auto; padding: 10px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+    .user-group-header { font-weight: 600; padding: 8px 6px; background: #fafafa; border-radius: 4px; }
+    .user-choice { padding: 14px; font-size: 18px; border-radius: 8px; border: 1px solid #e6e6e6; background: #fff; text-align: left; cursor: pointer; }
+    .user-choice:active { background: #f0f8ff; }
+    .user-list .user-choice + .user-choice { margin-top: 6px; }
+  </style>
+</head>
+<body data-page-title="実績">
+  <header>
+    <h1>実績一覧</h1>
+  </header>
+
+  <main>
+    <section class="admin-section">
+      <div class="stats-controls">
+        <label>
+          ユーザー
+          <div class="user-select">
+            <button id="achievement-user-button" type="button" class="user-select-btn">-- ユーザーを選択 --</button>
+            <input id="achievement-user" type="hidden" value="">
+            <div id="achievement-user-modal" class="user-modal" aria-hidden="true">
+              <div class="user-modal-inner">
+                <div class="user-modal-header">
+                  <button id="achievement-user-modal-close" type="button" class="modal-close">閉じる</button>
+                </div>
+                <div class="user-modal-body">
+                  <div id="achievement-user-index" class="user-index"></div>
+                  <div id="achievement-user-list" class="user-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </label>
+        <label>
+          年
+          <select id="achievement-year"></select>
+        </label>
+        <label>
+          月
+          <select id="achievement-month"></select>
+        </label>
+        <button id="achievement-refresh">表示</button>
+        <a class="stats-link-btn" href="/">一般画面へ戻る</a>
+      </div>
+      <div id="achievement-grid" class="achievement-sections"></div>
+    </section>
+  </main>
+
+  <script src="shared.js"></script>
+  <script src="soundManager.js"></script>
+  <script src="soundConfig.js"></script>
+  <script src="achievements.js"></script>
+</body>
+</html>

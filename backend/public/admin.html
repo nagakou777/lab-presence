@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>管理画面 - 在室管理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page-title="管理画面">
+  <header>
+    <h1>在室管理 管理ダッシュボード</h1>
+    <div class="header-actions">
+      <a id="help-link" class="stats-link-btn hidden" href="/admin/help">ヘルプ</a>
+      <button id="logout-btn" class="hidden" onclick="logout()">ログアウト</button>
+    </div>
+  </header>
+  
+  <main>
+    <div id="login-section" class="login-box">
+      <h2>マスターパスワード入力</h2>
+      <input type="password" id="admin-password">
+      <button onclick="login()">ログイン</button>
+      <div id="login-error" class="error-msg"></div>
+    </div>
+
+    <div id="admin-dashboard" class="hidden">
+
+      <section class="admin-section">
+        <h2>新規メンバー追加</h2>
+        <div class="form-row">
+          <input type="text" id="new-user-name" placeholder="名前">
+          <input type="text" id="new-user-student-id" placeholder="カードID（学籍番号など・任意）" maxlength="20">
+          <button onclick="addUser()">追加</button>
+        </div>
+      </section>
+
+      <section class="admin-section">
+        <h2>メンバー一覧</h2>
+        <table id="admin-user-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>名前</th>
+              <th>カードID</th>
+              <th>状態</th>
+              <th>在籍ステータス</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <!-- move announcement settings lower to avoid occupying top of admin dashboard -->
+      <section class="admin-section">
+        <h2>メイン画面のお知らせ（最大3件）</h2>
+        <div class="form-grid announcement-form-grid">
+          <div class="announcement-slot">
+            <label>
+              表示テキスト1
+              <textarea id="site-announcement-message-1" rows="2" maxlength="300" placeholder="お知らせ1"></textarea>
+            </label>
+            <label>
+              期限
+              <input type="date" id="site-announcement-deadline-1">
+            </label>
+            <div class="form-row">
+              <button type="button" onclick="saveAnnouncementSlot(1)">保存</button>
+              <button type="button" class="btn-secondary" onclick="clearAnnouncementSlot(1)">クリア</button>
+            </div>
+          </div>
+
+          <div class="announcement-slot">
+            <label>
+              表示テキスト2
+              <textarea id="site-announcement-message-2" rows="2" maxlength="300" placeholder="お知らせ2（任意）"></textarea>
+            </label>
+            <label>
+              期限
+              <input type="date" id="site-announcement-deadline-2">
+            </label>
+            <div class="form-row">
+              <button type="button" onclick="saveAnnouncementSlot(2)">保存</button>
+              <button type="button" class="btn-secondary" onclick="clearAnnouncementSlot(2)">クリア</button>
+            </div>
+          </div>
+
+          <div class="announcement-slot">
+            <label>
+              表示テキスト3
+              <textarea id="site-announcement-message-3" rows="2" maxlength="300" placeholder="お知らせ3（任意）"></textarea>
+            </label>
+            <label>
+              期限
+              <input type="date" id="site-announcement-deadline-3">
+            </label>
+            <div class="form-row">
+              <button type="button" onclick="saveAnnouncementSlot(3)">保存</button>
+              <button type="button" class="btn-secondary" onclick="clearAnnouncementSlot(3)">クリア</button>
+            </div>
+          </div>
+
+        </div>
+        <div class="form-row">
+          <button id="site-announcement-save-btn">一括保存</button>
+          <button id="site-announcement-clear-btn" class="btn-secondary" type="button">一括クリア</button>
+        </div>
+        <p class="report-note">指定日の 23:59 までメイン画面に表示されます。</p>
+        <div id="site-announcement-status" class="form-status"></div>
+      </section>
+
+      <section class="admin-section">
+        <h2>打刻ログ検索・無効化</h2>
+        <div class="form-row">
+          <label>
+            日付
+            <input type="date" id="log-search-date">
+          </label>
+          <label>
+            ユーザー
+            <select id="log-search-user"></select>
+          </label>
+          <button id="log-search-btn">検索</button>
+        </div>
+        <div id="admin-log-search-result" class="daily-logs-body"></div>
+      </section>
+
+      <section class="admin-section">
+        <h2>全期間活動レポート（PDF）</h2>
+        <div class="form-row">
+          <label>
+            ユーザー
+            <select id="activity-report-user"></select>
+          </label>
+          <button id="activity-report-download-btn">A4 PDFをダウンロード</button>
+        </div>
+        <p class="report-note">来室日をドット表示した全期間レポートを1ページで出力します。</p>
+      </section>
+
+      <section class="admin-section">
+        <h2>実績管理</h2>
+        <div class="form-row">
+          <label>
+            ユーザー
+            <select id="achievement-user"></select>
+          </label>
+          <label>
+            年
+            <select id="achievement-year"></select>
+          </label>
+          <label>
+            月
+            <select id="achievement-month"></select>
+          </label>
+          <button id="achievement-load-btn">読み込み</button>
+        </div>
+        <div id="achievement-management" class="daily-logs-body"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="linking-mode-modal" class="modal hidden">
+    <div class="modal-content">
+      <h3>カードの紐づけ</h3>
+      <p id="linking-mode-target" class="modal-info"></p>
+      <p id="linking-mode-countdown" class="modal-info"></p>
+      <p id="linking-mode-message" class="error-msg"></p>
+      <div class="modal-actions">
+        <button id="linking-mode-cancel-btn" class="btn-close">キャンセル</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="soundManager.js"></script>
+  <script src="soundConfig.js"></script>
+  <script src="admin.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', initializeAdmin);
+  </script>
+</body>
+</html>

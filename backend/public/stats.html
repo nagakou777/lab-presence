@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>月間統計 - 在室管理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page-title="月間統計">
+  <header>
+    <h1>月間来室統計</h1>
+  </header>
+
+  <main>
+    <section class="admin-section">
+      <div class="stats-controls">
+        <label>
+          年
+          <select id="stats-year"></select>
+        </label>
+        <label>
+          月
+          <select id="stats-month"></select>
+        </label>
+        <button onclick="fetchMonthlyStats()">表示</button>
+        <a class="stats-link-btn" href="/">一般画面へ戻る</a>
+      </div>
+
+      <div class="stats-tabs">
+        <button class="stats-tab-btn active" data-tab="calendar-tab">カレンダー</button>
+        <button class="stats-tab-btn" data-tab="timetable-tab">日別詳細</button>
+        <button class="stats-tab-btn" data-tab="monthly-tab">月間集計</button>
+      </div>
+
+      <div id="calendar-tab" class="stats-tab-content active">
+        <p id="stats-meta" class="stats-meta"></p>
+        <div id="stats-calendar-wrap"></div>
+      </div>
+
+      <div id="timetable-tab" class="stats-tab-content">
+        <div class="timetable-header">
+          <p id="timetable-meta" class="stats-meta"></p>
+          <div class="timetable-nav">
+            <button id="timetable-prev-btn" class="timetable-nav-btn">← 前の日</button>
+            <span id="timetable-date-display"></span>
+            <button id="timetable-next-btn" class="timetable-nav-btn">次の日 →</button>
+          </div>
+        </div>
+        <div id="stats-timetable-wrap"></div>
+      </div>
+
+      <div id="monthly-tab" class="stats-tab-content">
+        <div id="stats-table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="shared.js"></script>
+  <script src="soundManager.js"></script>
+  <script src="soundConfig.js"></script>
+  <script src="stats.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', initializeStats);
+  </script>
+</body>
+</html>

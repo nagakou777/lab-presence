@@ -1,0 +1,128 @@
+services:
+  db:
+    image: mysql:8.4   # 8.0 は 2026年4月でサポート終了。8.4 は長期サポート版（延長サポートは2032年まで）
+    container_name: lab_status_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    # 3306 は外に出さない（アプリはコンテナどうしでつなぐ）。
+    # PCから直接見たいときは: docker compose exec db mysql -u root -p
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/mysql
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"
+
+  app:
+    build:
+      context: ./backend
+    container_name: lab_status_app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      DB_HOST: db
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      CARD_READER_TOKEN: ${CARD_READER_TOKEN:-}
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+      REMOTE_CHECKOUT_URL: ${REMOTE_CHECKOUT_URL:-}
+      LAST_PERSON_QR_URL: ${LAST_PERSON_QR_URL:-}
+      INTEGRATION_SECRET: ${INTEGRATION_SECRET:-}
+      # 別名（古い設定のため。新しく作るときは上の名前を使う）
+      DOOR_CHECK_URL: ${DOOR_CHECK_URL:-}
+      GAS_WEBHOOK_URL: ${GAS_WEBHOOK_URL:-}
+      JST_OFFSET_HOURS: ${JST_OFFSET_HOURS}
+      BUSINESS_DAY_START_HOUR: ${BUSINESS_DAY_START_HOUR}
+      DAILY_AUTO_RESET_CRON: ${DAILY_AUTO_RESET_CRON}
+      MONTHLY_BATCH_CRON: ${MONTHLY_BATCH_CRON}
+      REMOTE_CHECKOUT_SYNC_CRON: ${REMOTE_CHECKOUT_SYNC_CRON:-* * * * *}
+      REMOTE_CHECKOUT_SYNC_PRESENT_DAY_INTERVAL_MS: ${REMOTE_CHECKOUT_SYNC_PRESENT_DAY_INTERVAL_MS:-300000}
+      REMOTE_CHECKOUT_SYNC_PRESENT_OFFHOURS_INTERVAL_MS: ${REMOTE_CHECKOUT_SYNC_PRESENT_OFFHOURS_INTERVAL_MS:-900000}
+      REMOTE_CHECKOUT_SYNC_IDLE_INTERVAL_MS: ${REMOTE_CHECKOUT_SYNC_IDLE_INTERVAL_MS:-600000}
+      REMOTE_CHECKOUT_SYNC_QUIET_INTERVAL_MS: ${REMOTE_CHECKOUT_SYNC_QUIET_INTERVAL_MS:-1200000}
+      REMOTE_CHECKOUT_SYNC_ERROR_RETRY_MS: ${REMOTE_CHECKOUT_SYNC_ERROR_RETRY_MS:-60000}
+      REMOTE_CHECKOUT_SYNC_QUIET_HOURS_START: ${REMOTE_CHECKOUT_SYNC_QUIET_HOURS_START:-21}
+      REMOTE_CHECKOUT_SYNC_QUIET_HOURS_END: ${REMOTE_CHECKOUT_SYNC_QUIET_HOURS_END:-6}
+      RECENT_LOG_WINDOW_HOURS: ${RECENT_LOG_WINDOW_HOURS}
+      RECENT_LOG_LIMIT: ${RECENT_LOG_LIMIT}
+      OVERSTAY_WARNING_HOURS: ${OVERSTAY_WARNING_HOURS}
+      AWAY_WARNING_HOURS: ${AWAY_WARNING_HOURS}
+      LOG_RETENTION_MONTHS: ${LOG_RETENTION_MONTHS}
+      AUDIT_LOG_RETENTION_MONTHS: ${AUDIT_LOG_RETENTION_MONTHS}
+      STATUS_LOG_ARCHIVE_ENABLED: ${STATUS_LOG_ARCHIVE_ENABLED}
+      STATUS_LOG_ARCHIVE_DIR: ${STATUS_LOG_ARCHIVE_DIR}
+      MONTHLY_ACHIEVEMENT_RETENTION_MONTHS: ${MONTHLY_ACHIEVEMENT_RETENTION_MONTHS}
+      MONTHLY_ACHIEVEMENT_ARCHIVE_ENABLED: ${MONTHLY_ACHIEVEMENT_ARCHIVE_ENABLED}
+      MONTHLY_ACHIEVEMENT_ARCHIVE_DIR: ${MONTHLY_ACHIEVEMENT_ARCHIVE_DIR}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
+      # 別名の緯度経度（新しく作るときは config/lab.json の weather）
+      LAB_LAT: ${LAB_LAT:-}
+      LAB_LON: ${LAB_LON:-}
+      HELP_DOCS_BASE_DIR: /usr/src/dakoku-docs
+    depends_on:
+      - db
+    volumes:
+      - ./archive:/usr/src/app/archive
+      # 場所ごとの値（config/lab.json。無ければ見本の lab.example.json）
+      - ./config:/usr/src/app/site-config:ro
+      - ./:/usr/src/dakoku-docs:ro
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+  backup:
+    image: mysql:8.4
+    container_name: lab_status_backup
+    depends_on:
+      - db
+    restart: unless-stopped
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      BACKUP_DIR: /backups
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
+    volumes:
+      - ./backups:/backups
+    command:
+      - sh
+      - -c
+      - |
+        set -eu
+        mkdir -p "$$BACKUP_DIR"
+        while true; do
+          timestamp=$$(date -u +%Y%m%dT%H%M%SZ)
+          backup_file="$$BACKUP_DIR/dakoku_$${timestamp}.sql.gz"
+          until mysqladmin ping -h "$$MYSQL_HOST" -P "$$MYSQL_PORT" -u "$$MYSQL_USER" -p"$$MYSQL_PASSWORD" --silent; do
+            echo "waiting for database..."
+            sleep 5
+          done
+          mysqldump \
+            -h "$$MYSQL_HOST" \
+            -P "$$MYSQL_PORT" \
+            -u "$$MYSQL_USER" \
+            -p"$$MYSQL_PASSWORD" \
+            --single-transaction \
+            --quick \
+            --no-tablespaces \
+            "$$MYSQL_DATABASE" | gzip -c > "$$backup_file"
+          find "$$BACKUP_DIR" -type f -name '*.sql.gz' -mtime +"$$BACKUP_RETENTION_DAYS" -delete
+          sleep "$$BACKUP_INTERVAL_SECONDS"
+        done
+
+volumes:
+  db_data:

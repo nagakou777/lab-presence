@@ -1,0 +1,10 @@
+{
+  "_説明": "場所ごとに違う、秘密ではない値。cp config/lab.example.json config/lab.json して書き換える（lab.json は Git に入れない）。直したら docker compose restart app。秘密（パスワード・鍵・API キー）は .env に置く",
+  "app_title": "研究室在室管理システム",
+  "place_name": "研究室",
+  "darkroom_label": "暗室 (ANECHOIC)",
+  "weather": {
+    "lat": null,
+    "lon": null
+  }
+}

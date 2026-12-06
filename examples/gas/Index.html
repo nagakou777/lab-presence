@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { font-family: sans-serif; margin: 16px; background: #f5f7fa; }
+    h1 { font-size: 1.3rem; }
+    .card { background: #fff; border-radius: 8px; padding: 12px 16px; margin: 8px 0;
+            display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    button { padding: 8px 14px; border: 0; border-radius: 6px; background: #d9534f; color: #fff; }
+    button:disabled { background: #aaa; }
+    .note { color: #666; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>退出の申請</h1>
+  <p class="note">退出の打刻を忘れた人の「退出」を押してください。数分のうちに在室管理に反映されます。</p>
+  <div id="list">読み込み中...</div>
+  <script>
+    function render(users) {
+      const list = document.getElementById('list');
+      list.textContent = '';
+      if (users.length === 0) {
+        list.textContent = '在室の人はいません。';
+        return;
+      }
+      users.forEach(function (user) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const name = document.createElement('span');
+        name.textContent = user.user_name + '（' + user.status + '）';
+        const button = document.createElement('button');
+        button.textContent = user.pending ? '処理中...' : '退出';
+        button.disabled = user.pending;
+        button.onclick = function () {
+          if (!confirm(user.user_name + ' さんを退出にします。よろしいですか？')) return;
+          button.disabled = true;
+          button.textContent = '処理中...';
+          google.script.run.withSuccessHandler(load).requestCheckout(user.user_id);
+        };
+        card.appendChild(name);
+        card.appendChild(button);
+        list.appendChild(card);
+      });
+    }
+    function load() {
+      google.script.run.withSuccessHandler(render).getLatestStatus();
+    }
+    load();
+    setInterval(load, 30000);
+  </script>
+</body>
+</html>
